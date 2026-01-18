@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum Role {
+  ADMIN
+  TESORERIA
+  ENTRENADOR
+}
+
+enum AthleteStatus {
+  ACTIVO
+  INACTIVO
+}
+
+enum PaymentType {
+  INSCRIPCION
+  MENSUALIDAD
+  UNIFORME_COMPLETO
+  CHAQUETA
+}
+
+enum PaymentMethod {
+  EFECTIVO
+  TRANSFERENCIA
+}
+
+enum UniformItem {
+  UNIFORME_COMPLETO
+  CHAQUETA
+}
+
+enum UniformStatus {
+  SOLICITADO
+  PAGADO
+  ENTREGADO
+}
+
+model User {
+  id           String    @id @default(cuid())
+  nombre       String
+  email        String    @unique
+  passwordHash String
+  rol          Role
+  sessions     Session[]
+  payments     Payment[]
+  createdAt    DateTime  @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Athlete {
+  id                  String              @id @default(cuid())
+  nombreCompleto      String
+  cedula              String
+  telefono            String
+  direccion           String
+  nombreResponsable   String?
+  telefonoResponsable String?
+  tieneSeguroMedico   Boolean             @default(false)
+  proveedorSeguro     String?
+  foto2x2Url          String?
+  estado              AthleteStatus       @default(ACTIVO)
+  createdAt           DateTime            @default(now())
+  disciplines         AthleteDiscipline[]
+  payments            Payment[]
+  uniforms            Uniform[]
+}
+
+model Discipline {
+  id        String              @id @default(cuid())
+  nombre    String              @unique
+  athletes  AthleteDiscipline[]
+  createdAt DateTime            @default(now())
+}
+
+model AthleteDiscipline {
+  athleteId    String
+  disciplineId String
+  athlete      Athlete    @relation(fields: [athleteId], references: [id])
+  discipline   Discipline @relation(fields: [disciplineId], references: [id])
+
+  @@id([athleteId, disciplineId])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  athleteId String
+  athlete   Athlete       @relation(fields: [athleteId], references: [id])
+  tipo      PaymentType
+  periodo   String?
+  monto     Int
+  metodo    PaymentMethod
+  referencia String?
+  notas      String?
+  pagadoEn   DateTime
+  creadoPor  String
+  creadoPorUser User @relation(fields: [creadoPor], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([athleteId, tipo, periodo])
+}
+
+model Uniform {
+  id        String        @id @default(cuid())
+  athleteId String
+  athlete   Athlete       @relation(fields: [athleteId], references: [id])
+  item      UniformItem
+  talla     String?
+  estado    UniformStatus @default(SOLICITADO)
+  createdAt DateTime      @default(now())
+}
