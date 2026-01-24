@@ -39,6 +39,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
    ```bash
    npm install
    ```
+   > Nota: el repo incluye un `.npmrc` con un registry alternativo (`registry.npmmirror.com`) para evitar bloqueos
+   > de acceso a `registry.npmjs.org`. Si en tu entorno no aplica, ajusta o elimina ese archivo.
 2. Corre el proyecto:
    ```bash
    npm run dev
